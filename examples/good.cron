@@ -1,0 +1,5 @@
+SHELL=/bin/bash
+CRON_TZ=UTC
+MAILTO=ops@example.com
+17 3 * * * flock -n /tmp/backup.lock /usr/local/bin/backup --offsite s3://backups >> /var/log/backup.log 2>&1
+23 */6 * * * flock -n /tmp/sync.lock /usr/local/bin/sync-data | logger -t sync-data

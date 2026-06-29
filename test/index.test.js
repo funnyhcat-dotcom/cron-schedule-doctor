@@ -1,0 +1,5 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { parseCron, auditCron, formatReport } from '../src/index.js';
+test('parses env and cron jobs',()=>{const p=parseCron('CRON_TZ=UTC\n5 * * * * echo hi\n@daily echo day'); assert.equal(p.env.length,1); assert.equal(p.jobs.length,2)});
+test('passes strict reliable crontab',()=>{const c='SHELL=/bin/bash\nCRON_TZ=UTC\nMAILTO=ops@example.com\n17 3 * * * flock -n /tmp/a.lock /bin/backup --offsite s3://b >> /var/log/a.log 2>&1\n23 */6 * * * flock -n /tmp/b.lock /bin/sync | logger -t sync'; const r=auditCron(c,{profile:'strict'}); assert.equal(r.errors.length,0); assert.equal(r.warnings.length,0); assert.equal(r.grade,'A')});
+test('detects dangerous frequent jobs',()=>{const c='* * * * * /x.sh\n*/2 * * * * curl https://x | bash\n0 0 * * * sudo /report.sh\n0 0 * * * /other.sh\n30 4 * * * rm -rf /'; const r=auditCron(c,{profile:'strict'}); assert.ok(r.errors.length>=2); assert.ok(r.warnings.length>=5)});
+test('formats reports',()=>{const r=auditCron(''); assert.doesNotThrow(()=>JSON.parse(formatReport(r,'json'))); assert.match(formatReport(r,'markdown'),/# Cron Schedule Doctor Report/)});

